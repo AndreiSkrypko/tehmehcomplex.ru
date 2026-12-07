@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-import type { GeoLanding } from "@/lib/geo-landings";
+import { getGeoSiblingCities, type GeoLanding } from "@/lib/geo-landings";
 
 type Props = {
   geo: GeoLanding;
@@ -8,6 +8,14 @@ type Props = {
 };
 
 export function GeoLandingDetail({ geo, onRequest }: Props) {
+  const siblings = getGeoSiblingCities(geo.slug);
+  const isMoscowMo = geo.cluster === "moscow-mo";
+  const isMoscowHub = geo.slug === "moskva";
+  const moSuburbs = isMoscowHub
+    ? [...siblings].sort((a, b) => a.cityName.localeCompare(b.cityName, "ru"))
+    : [];
+  const showCompactSiblings = siblings.length > 0 && !isMoscowMo;
+
   return (
     <main>
       <section className="relative isolate overflow-hidden bg-gradient-to-br from-steel/70 via-graphite to-graphite pt-24 pb-14 text-background lg:pt-28 lg:pb-20">
@@ -88,12 +96,71 @@ export function GeoLandingDetail({ geo, onRequest }: Props) {
               </ul>
               <p className="mt-8 text-sm leading-relaxed text-muted-foreground">
                 Производство расположено в Смоленске — мы не выдаём себя за локальный цех в{" "}
-                {geo.cityNameIn}. Зато даём предсказуемое качество ЧПУ и прозрачные сроки с логистикой.
+                {geo.cityNameLoc}. Зато даём предсказуемое качество ЧПУ и прозрачные сроки с логистикой.
               </p>
+              {isMoscowMo && !isMoscowHub ? (
+                <p className="mt-6 text-sm">
+                  <Link
+                    to="/geo/$slug"
+                    params={{ slug: "moskva" }}
+                    hash="podmoskovye"
+                    className="font-medium text-foreground underline-offset-4 hover:text-brand hover:underline"
+                  >
+                    Все города Подмосковья
+                  </Link>
+                </p>
+              ) : null}
+              {showCompactSiblings ? (
+                <div className="mt-8 border-t border-border pt-6">
+                  <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                    Другие города в зоне поставок
+                  </p>
+                  <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                    {siblings.map((item) => (
+                      <li key={item.slug}>
+                        <Link
+                          to="/geo/$slug"
+                          params={{ slug: item.slug }}
+                          className="text-foreground transition-colors hover:text-brand"
+                        >
+                          {item.cityName}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </div>
           </div>
         </div>
       </section>
+
+      {moSuburbs.length > 0 ? (
+        <section id="podmoskovye" className="scroll-mt-24 border-t border-border bg-secondary/30 py-16 lg:py-20">
+          <div className="mx-auto max-w-7xl px-5 lg:px-8">
+            <h2 className="font-display text-2xl font-semibold uppercase tracking-wide text-foreground">
+              Города Московской области
+            </h2>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+              Отдельные страницы с тем же производством в Смоленске и доставкой в ваш город — для SEO и
+              удобства логистики.
+            </p>
+            <ul className="mt-8 grid gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              {moSuburbs.map((item) => (
+                <li key={item.slug}>
+                  <Link
+                    to="/geo/$slug"
+                    params={{ slug: item.slug }}
+                    className="block rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground transition-colors hover:border-brand hover:text-brand"
+                  >
+                    {item.cityName}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
       {geo.faq.length > 0 ? (
         <section className="border-t border-border bg-secondary/40 py-16">

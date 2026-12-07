@@ -23,7 +23,7 @@ import { CASE_STUDIES_HOME } from "@/lib/cases";
 import { OG_HOME_IMAGE } from "@/lib/og-images";
 import { absoluteUrl } from "@/lib/seo";
 import { BANK_LINES, ORG_INN } from "@/lib/legal";
-import { GEO_LANDINGS } from "@/lib/geo-landings";
+import { GeoFooterLinks } from "@/components/site/GeoFooterLinks";
 import { SITE_LEGAL_NAME, SITE_LOCALE, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const TITLE = "ТехМехКомплекс — металлообработка и ЧПУ в Смоленске";
@@ -398,24 +398,7 @@ function Index() {
               </a>
             </nav>
 
-            <nav className="max-w-[12rem] text-sm" aria-label="География поставок">
-              <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-background/50">
-                Регионы
-              </p>
-              <ul className="mt-3 flex flex-col gap-2">
-                {GEO_LANDINGS.map((g) => (
-                  <li key={g.slug}>
-                    <Link
-                      to="/geo/$slug"
-                      params={{ slug: g.slug }}
-                      className="transition-colors hover:text-brand"
-                    >
-                      {g.cityName}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <GeoFooterLinks className="max-w-[12rem] text-sm" />
 
             <div className="text-sm">
               <ContactPhones variant="footer" />

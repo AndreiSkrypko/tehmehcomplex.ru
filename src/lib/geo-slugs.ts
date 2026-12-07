@@ -1,3 +1,4 @@
-import { GEO_SLUGS } from "./geo-landings";
+import { GEO_CITY_DEFS } from "./geo/geo-cities";
 
-export { GEO_SLUGS };
+/** Список slug для prerender и sitemap — без сборки лендингов (совместимо с vite.config). */
+export const GEO_SLUGS = GEO_CITY_DEFS.map((c) => c.slug);

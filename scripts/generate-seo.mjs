@@ -14,9 +14,9 @@ function readEquipmentSlugs() {
 }
 
 function readGeoSlugs() {
-  const source = readFileSync(resolve(root, "src/lib/geo-landings.ts"), "utf8");
-  const block = source.slice(source.indexOf("export const GEO_LANDINGS"));
-  return [...block.matchAll(/\{\s*\n\s+slug: "([a-z0-9-]+)"/g)].map((match) => match[1]);
+  const source = readFileSync(resolve(root, "src/lib/geo/geo-cities.ts"), "utf8");
+  const block = source.slice(source.indexOf("export const GEO_CITY_DEFS"));
+  return [...block.matchAll(/slug: "([a-z0-9-]+)"/g)].map((match) => match[1]);
 }
 
 function xmlEscape(value) {
@@ -51,7 +51,12 @@ const urls = [
   ...geoSlugs.map((slug) =>
     urlEntry(`${SITE_URL}/geo/${slug}`, {
       changefreq: "monthly",
-      priority: slug === "moskva" || slug === "sankt-peterburg" ? "0.8" : "0.75",
+      priority:
+        slug === "moskva" || slug === "sankt-peterburg"
+          ? "0.8"
+          : /^(balashiha|podolsk|khimki|mytishchi)$/.test(slug)
+            ? "0.78"
+            : "0.75",
     }),
   ),
 ];
