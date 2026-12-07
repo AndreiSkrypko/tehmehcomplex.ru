@@ -4,6 +4,7 @@ import caseKitMixed from "@/assets/cases/case-kit-mixed.jpg";
 import caseFlangesImg from "@/assets/case-flanges.jpg";
 import caseFrameImg from "@/assets/case-frame.jpg";
 import caseTurnedImg from "@/assets/case-turned.jpg";
+import caseMetalCabinet from "@/assets/cases/case-metal-cabinet.jpg";
 
 export type CaseStudy = {
   id: string;
@@ -89,6 +90,18 @@ export const CASE_STUDIES: CaseStudy[] = [
     kind: "Комплектация и маркировка",
     task: "Упаковать детали и крепёж с маркировкой для выездного монтажа",
     solution: "Комплектация по спецификации, маркировка, защитная фасовка",
+    result: "",
+  },
+  {
+    id: "metal-cabinet",
+    eyebrow: "Листовой металл",
+    title: "Шкаф металлический",
+    img: caseMetalCabinet,
+    alt: "Металлические шкафы с дверью, окном и замком после листовой механобработки",
+    place: "Смоленск",
+    kind: "Серия корпусов",
+    task: "Шкафы разных размеров: дверь, смотровое окно, замок, под монтаж электрооборудования",
+    solution: "Лазерная резка, гибка, сборка, порошковая окраска, установка фурнитуры",
     result: "",
   },
 ];
