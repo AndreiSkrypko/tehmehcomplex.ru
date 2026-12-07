@@ -1,3 +1,7 @@
+import { useMemo, useState } from "react";
+
+import { CaseGalleryModal } from "@/components/site/CaseGalleryModal";
+import type { CaseGalleryImage } from "@/lib/case-galleries";
 import type { CaseStudy } from "@/lib/cases";
 
 type Props = {
@@ -5,18 +9,35 @@ type Props = {
   variant?: "compact" | "detailed";
 };
 
+const photoButtonClassName =
+  "mt-4 inline-flex font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-lime-deep underline-offset-4 hover:underline";
+
+function casePhotos(study: CaseStudy): CaseGalleryImage[] {
+  if (study.gallery?.length) return study.gallery;
+  return [{ src: study.img, alt: study.alt }];
+}
+
 export function CaseStudyCard({ study, variant = "compact" }: Props) {
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const photos = useMemo(() => casePhotos(study), [study]);
+
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-background transition-colors hover:border-ink">
       <div className="overflow-hidden bg-secondary">
-        <img
-          src={study.img}
-          alt={study.alt}
-          loading="lazy"
-          width={900}
-          height={540}
-          className="aspect-[5/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
-        />
+        <button
+          type="button"
+          onClick={() => setGalleryOpen(true)}
+          className="block w-full cursor-zoom-in text-left"
+        >
+          <img
+            src={study.img}
+            alt={study.alt}
+            loading="lazy"
+            width={900}
+            height={540}
+            className="aspect-[5/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+        </button>
       </div>
 
       <div className="flex flex-1 flex-col p-5 lg:p-6">
@@ -52,7 +73,22 @@ export function CaseStudyCard({ study, variant = "compact" }: Props) {
             </div>
           </dl>
         )}
+
+        <button
+          type="button"
+          onClick={() => setGalleryOpen(true)}
+          className={`${photoButtonClassName} mt-auto pt-4`}
+        >
+          Смотреть фото
+        </button>
       </div>
+
+      <CaseGalleryModal
+        open={galleryOpen}
+        onOpenChange={setGalleryOpen}
+        images={photos}
+        title={study.title}
+      />
     </article>
   );
 }

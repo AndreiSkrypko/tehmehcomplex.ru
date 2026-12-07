@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CasesRouteImport } from './routes/cases'
+import { Route as CasesCaseIdRouteImport } from './routes/cases/$caseId'
 import { Route as GeoSlugRouteImport } from './routes/geo/$slug'
 import { Route as ProductionSlugRouteImport } from './routes/production/$slug'
 
@@ -23,6 +24,11 @@ const CasesRoute = CasesRouteImport.update({
   id: '/cases',
   path: '/cases',
   getParentRoute: () => rootRouteImport,
+} as any)
+const CasesCaseIdRoute = CasesCaseIdRouteImport.update({
+  id: '/$caseId',
+  path: '/$caseId',
+  getParentRoute: () => CasesRoute,
 } as any)
 const GeoSlugRoute = GeoSlugRouteImport.update({
   id: '/geo/$slug',
@@ -37,34 +43,44 @@ const ProductionSlugRoute = ProductionSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/cases': typeof CasesRoute
+  '/cases': typeof CasesRouteWithChildren
+  '/cases/$caseId': typeof CasesCaseIdRoute
   '/geo/$slug': typeof GeoSlugRoute
   '/production/$slug': typeof ProductionSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/cases': typeof CasesRoute
+  '/cases': typeof CasesRouteWithChildren
+  '/cases/$caseId': typeof CasesCaseIdRoute
   '/geo/$slug': typeof GeoSlugRoute
   '/production/$slug': typeof ProductionSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/cases': typeof CasesRoute
+  '/cases': typeof CasesRouteWithChildren
+  '/cases/$caseId': typeof CasesCaseIdRoute
   '/geo/$slug': typeof GeoSlugRoute
   '/production/$slug': typeof ProductionSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/cases' | '/geo/$slug' | '/production/$slug'
+  fullPaths:
+    '/' | '/cases' | '/cases/$caseId' | '/geo/$slug' | '/production/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/cases' | '/geo/$slug' | '/production/$slug'
-  id: '__root__' | '/' | '/cases' | '/geo/$slug' | '/production/$slug'
+  to: '/' | '/cases' | '/cases/$caseId' | '/geo/$slug' | '/production/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/cases'
+    | '/cases/$caseId'
+    | '/geo/$slug'
+    | '/production/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  CasesRoute: typeof CasesRoute
+  CasesRoute: typeof CasesRouteWithChildren
   GeoSlugRoute: typeof GeoSlugRoute
   ProductionSlugRoute: typeof ProductionSlugRoute
 }
@@ -85,6 +101,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CasesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cases/$caseId': {
+      id: '/cases/$caseId'
+      path: '/$caseId'
+      fullPath: '/cases/$caseId'
+      preLoaderRoute: typeof CasesCaseIdRouteImport
+      parentRoute: typeof CasesRoute
+    }
     '/geo/$slug': {
       id: '/geo/$slug'
       path: '/geo/$slug'
@@ -102,9 +125,19 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface CasesRouteChildren {
+  CasesCaseIdRoute: typeof CasesCaseIdRoute
+}
+
+const CasesRouteChildren: CasesRouteChildren = {
+  CasesCaseIdRoute: CasesCaseIdRoute,
+}
+
+const CasesRouteWithChildren = CasesRoute._addFileChildren(CasesRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  CasesRoute: CasesRoute,
+  CasesRoute: CasesRouteWithChildren,
   GeoSlugRoute: GeoSlugRoute,
   ProductionSlugRoute: ProductionSlugRoute,
 }
